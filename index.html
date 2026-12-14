@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b0e12">
+<title>BLEED &amp; HOLD</title>
+<link rel="stylesheet" href="style.css?v=11">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="ui" class="in-menu">
+  <header id="topbar">
+    <div class="stats">
+      <div class="stat"><span class="lbl" id="waveLbl">WAVE</span><span class="val" id="wave">1</span></div>
+      <div class="stat"><span class="lbl">CASH</span><span class="val cash" id="cash">$0</span></div>
+    </div>
+    <div id="topCenter">
+      <button id="menuBtn" type="button">МЕНЮ</button>
+      <button id="fsBtn" type="button">FULLSCREEN</button>
+    </div>
+    <div class="stats right">
+      <div class="stat"><span class="lbl">AMMO</span><span class="val" id="ammo">8 / ∞</span></div>
+    </div>
+  </header>
+
+  <div id="moveStick" class="stick" aria-label="Move"><div class="knob"></div></div>
+
+  <div id="actions">
+    <button id="reloadBtn" class="action" type="button">RELOAD</button>
+    <button id="swapBtn" class="action" type="button">SWAP</button>
+  </div>
+
+  <div id="aimStick" class="stick" aria-label="Aim"><div class="knob"></div></div>
+
+  <div id="toast"></div>
+
+  <div id="menu" class="screen show">
+    <div class="menu-card">
+      <div class="menu-kicker">2.5D SURVIVAL</div>
+      <h1 class="menu-title">BLEED &amp; HOLD</h1>
+      <div class="menu-rule"></div>
+      <div class="menu-buttons">
+        <button id="menuWaves" class="menu-btn primary" type="button">ВОЛНЫ</button>
+        <button id="menuRoom" class="menu-btn" type="button">КОМНАТА</button>
+        <button id="menuFs" class="menu-btn ghost" type="button">FULLSCREEN</button>
+      </div>
+      <p class="menu-hint">Левый стик — ходьба · Правый — прицел и огонь<br>WASD + мышь на ПК</p>
+    </div>
+    <div class="menu-version">v0.0.0</div>
+    <button id="studioLink" class="studio-badge" type="button" aria-label="GRUZAL Interactive в Telegram">
+      <img src="assets/studio_logo.jpg" alt="">
+      <span>GRUZAL Interactive</span>
+    </button>
+  </div>
+
+  <div id="gameOver">
+    <div class="go-card">
+      <h1>YOU DIED</h1>
+      <p>Reached wave: <b id="finalWave">1</b></p>
+      <div class="go-actions">
+        <button id="restartBtn" type="button">RESTART</button>
+        <button id="goMenuBtn" type="button">В МЕНЮ</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="splash" class="splash" role="button" tabindex="0" aria-label="Пропустить заставку">
+  <div class="splash-inner">
+    <img class="splash-logo" src="assets/studio_logo.jpg" alt="GRUZAL Interactive">
+  </div>
+</div>
+
+<script src="audio.js?v=7"></script>
+<script src="game.js?v=11"></script>
+</body>
+</html>

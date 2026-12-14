@@ -1,0 +1,586 @@
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0b0e12;
+  overscroll-behavior: none;
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  color: #e8eef4;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#game {
+  position: fixed;
+  inset: 0;
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  background: #0b0e12;
+  touch-action: none;
+}
+
+/* ---------- studio splash ---------- */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  background: #000;
+  opacity: 1;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 0.3s ease;
+}
+
+.splash.hide { opacity: 0; }
+
+.splash-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(14px, 2.4vmin, 26px);
+  padding: 24px;
+  opacity: 0;
+  transform: scale(0.955);
+  transition: opacity 0.8s ease, transform 1.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  will-change: opacity, transform;
+}
+
+.splash-inner.show {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.splash-inner.out {
+  opacity: 0;
+  transform: scale(1.03);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.splash-logo {
+  display: block;
+  width: clamp(272px, 58vmin, 528px);
+  max-height: 76vh;
+  object-fit: contain;
+  border-radius: clamp(12px, 2.4vmin, 24px);
+  filter: drop-shadow(0 18px 50px rgba(0, 0, 0, 0.65));
+}
+
+#ui {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* ---------- top HUD ---------- */
+#topbar {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 58px;
+  padding: calc(8px + env(safe-area-inset-top)) 14px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: linear-gradient(to bottom, rgba(6, 9, 12, 0.72), rgba(6, 9, 12, 0));
+  pointer-events: none;
+}
+
+.stats { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.stats.right { justify-content: flex-end; }
+
+.stat {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 6px 11px;
+  border-radius: 11px;
+  background: rgba(10, 15, 20, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  white-space: nowrap;
+}
+
+.lbl {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  color: #8b99a8;
+}
+
+.val {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 15px;
+  font-weight: 700;
+  color: #f2f6fa;
+  line-height: 1;
+}
+
+.val.cash { color: #9fe870; }
+#ammo { color: #ffd166; }
+
+#topCenter {
+  position: absolute;
+  left: 50%;
+  top: calc(12px + env(safe-area-inset-top));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+#topCenter button {
+  pointer-events: auto;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(18, 24, 30, 0.78);
+  color: #dfe8f1;
+  font: 700 10px/1 "Segoe UI", system-ui, Arial, sans-serif;
+  letter-spacing: 1.6px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+#topCenter button:active { background: rgba(48, 60, 72, 0.95); }
+#fsBtn.on { border-color: rgba(159, 232, 112, 0.55); color: #9fe870; }
+
+#menuBtn {
+  color: #ffc46e;
+  border-color: rgba(255, 179, 71, 0.38);
+}
+#menuBtn:active { background: rgba(70, 52, 26, 0.92); }
+
+/* ---------- virtual sticks ---------- */
+.stick {
+  position: absolute;
+  width: 142px;
+  height: 142px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.025) 58%, rgba(0, 0, 0, 0.24));
+  border: 2px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 0 34px rgba(0, 0, 0, 0.28);
+  pointer-events: auto;
+  touch-action: none;
+  z-index: 1;
+}
+
+/* Invisible touch pad 25% wider than the visible stick ring, so the thumb
+   does not slip off the edge while aiming. */
+.stick::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  transform: scale(1.25);
+  transform-origin: 50% 50%;
+  pointer-events: auto;
+}
+
+#moveStick { left: 25px; bottom: 25px; }
+
+#aimStick {
+  right: 25px;
+  bottom: 25px;
+  width: 150px;
+  height: 150px;
+  border-color: rgba(255, 255, 255, 0.17);
+}
+
+.stick .knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 38% 34%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.14) 46%, rgba(255, 255, 255, 0.04));
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.45);
+  will-change: transform;
+  pointer-events: none;
+}
+
+#aimStick .knob {
+  background: radial-gradient(circle at 38% 34%, rgba(255, 208, 120, 0.8), rgba(255, 155, 45, 0.2) 52%, rgba(255, 155, 45, 0.05));
+  border-color: rgba(255, 196, 110, 0.5);
+}
+
+/* ---------- action buttons ---------- */
+#actions {
+  position: absolute;
+  right: 170px;
+  bottom: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.action {
+  pointer-events: auto;
+  width: 94px;
+  height: 48px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(14, 19, 24, 0.75);
+  color: #dbe5ee;
+  font: 700 11px/1 "Segoe UI", system-ui, Arial, sans-serif;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+  transition: background 0.12s, transform 0.08s, border-color 0.12s, color 0.12s;
+}
+.action:active { transform: scale(0.95); background: rgba(44, 56, 68, 0.95); }
+.action.busy { color: #ffb347; border-color: rgba(255, 179, 71, 0.55); }
+.action.off { opacity: 0.45; }
+
+/* ---------- toast ---------- */
+#toast {
+  position: absolute;
+  top: calc(66px + env(safe-area-inset-top));
+  left: 50%;
+  transform: translate(-50%, -8px);
+  padding: 9px 20px;
+  border-radius: 999px;
+  background: rgba(8, 12, 16, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font: 700 11px/1.2 "Segoe UI", system-ui, Arial, sans-serif;
+  letter-spacing: 2px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s, transform 0.18s;
+}
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- main menu ---------- */
+#menu {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(120% 90% at 50% 18%, rgba(26, 34, 42, 0.72) 0%, rgba(4, 6, 9, 0.95) 66%),
+    linear-gradient(to bottom, rgba(4, 6, 9, 0.35), rgba(4, 6, 9, 0.75));
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+#menu.show { opacity: 1; pointer-events: auto; }
+
+.menu-card {
+  text-align: center;
+  width: 100%;
+  max-width: 460px;
+  transform: translateY(-2vh);
+}
+
+.menu-kicker {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 6px;
+  color: #7d8b99;
+  opacity: 0.9;
+}
+
+.menu-title {
+  margin: 8px 0 0;
+  font-size: clamp(40px, 10.5vmin, 88px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: clamp(5px, 2.2vmin, 16px);
+  color: #f3f7fb;
+  text-shadow:
+    0 0 46px rgba(159, 232, 112, 0.12),
+    0 8px 34px rgba(0, 0, 0, 0.65);
+}
+
+.menu-rule {
+  width: 76px;
+  height: 2px;
+  margin: 16px auto 26px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(255, 179, 71, 0), #ffb347, rgba(255, 179, 71, 0));
+  opacity: 0.85;
+}
+
+.menu-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(320px, 76vw);
+  margin: 0 auto;
+}
+
+.menu-btn {
+  height: 58px;
+  border-radius: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(15, 21, 27, 0.82);
+  color: #e6edf4;
+  font: 700 15px/1 "Segoe UI", system-ui, Arial, sans-serif;
+  letter-spacing: 4px;
+  cursor: pointer;
+  transition: transform 0.09s, background 0.15s, border-color 0.15s, color 0.15s;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+.menu-btn:hover { background: rgba(28, 37, 46, 0.9); }
+.menu-btn:active { transform: scale(0.975); }
+
+.menu-btn.primary {
+  border-color: rgba(159, 232, 112, 0.55);
+  background: linear-gradient(180deg, rgba(159, 232, 112, 0.18), rgba(159, 232, 112, 0.05));
+  color: #b9f594;
+  box-shadow: 0 0 34px rgba(159, 232, 112, 0.09), inset 0 0 22px rgba(159, 232, 112, 0.05);
+}
+.menu-btn.primary:active { background: rgba(159, 232, 112, 0.26); }
+
+.menu-btn.ghost {
+  height: 50px;
+  color: #9fb0c0;
+  letter-spacing: 3px;
+}
+
+.menu-hint {
+  margin: 26px 0 0;
+  color: #687785;
+  font-size: 11px;
+  line-height: 1.75;
+  letter-spacing: 1.3px;
+}
+
+.menu-version {
+  position: absolute;
+  right: max(18px, calc(12px + env(safe-area-inset-right)));
+  bottom: max(16px, calc(10px + env(safe-area-inset-bottom)));
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(10, 15, 20, 0.62);
+  color: #9fb0c0;
+  font: 700 11px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  letter-spacing: 2px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ---------- studio badge (Telegram) ---------- */
+.studio-badge {
+  position: absolute;
+  left: max(16px, calc(10px + env(safe-area-inset-left)));
+  bottom: max(16px, calc(10px + env(safe-area-inset-bottom)));
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  max-width: min(270px, 62vw);
+  padding: 6px 14px 6px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(10, 15, 20, 0.55);
+  color: #c9d5df;
+  font: 700 11px/1.15 "Segoe UI", system-ui, Arial, sans-serif;
+  letter-spacing: 1.2px;
+  cursor: pointer;
+  pointer-events: auto;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.1s ease;
+}
+
+.studio-badge img {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  opacity: 0.9;
+}
+
+.studio-badge span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.studio-badge:hover,
+.studio-badge:focus-visible {
+  background: rgba(24, 32, 40, 0.82);
+  border-color: rgba(159, 232, 112, 0.5);
+  color: #dff6d2;
+  box-shadow: 0 0 22px rgba(159, 232, 112, 0.14), 0 6px 18px rgba(0, 0, 0, 0.35);
+  outline: none;
+}
+
+.studio-badge:active {
+  transform: scale(0.97);
+  background: rgba(38, 50, 60, 0.92);
+}
+
+/* hide gameplay HUD while the menu is open */
+#ui.in-menu #topbar,
+#ui.in-menu #moveStick,
+#ui.in-menu #aimStick,
+#ui.in-menu #actions,
+#ui.in-menu #toast {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ---------- game over ---------- */
+#gameOver {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(3, 5, 7, 0.68);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+#gameOver.show { opacity: 1; pointer-events: auto; }
+
+.go-card {
+  text-align: center;
+  padding: 30px 44px;
+  border-radius: 22px;
+  background: rgba(13, 17, 21, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+}
+.go-card h1 {
+  margin: 0 0 8px;
+  font-size: 34px;
+  letter-spacing: 7px;
+  color: #ff5b5b;
+  text-shadow: 0 0 24px rgba(255, 60, 60, 0.35);
+}
+.go-card p {
+  margin: 0 0 20px;
+  color: #9fb0c0;
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+.go-card b { color: #f2f6fa; }
+
+.go-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#restartBtn {
+  padding: 12px 34px;
+  border-radius: 12px;
+  border: 1px solid rgba(159, 232, 112, 0.5);
+  background: rgba(159, 232, 112, 0.12);
+  color: #9fe870;
+  font: 700 12px/1 "Segoe UI", system-ui, Arial, sans-serif;
+  letter-spacing: 2.5px;
+  cursor: pointer;
+}
+#restartBtn:active { background: rgba(159, 232, 112, 0.25); }
+
+#goMenuBtn {
+  padding: 12px 22px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.04);
+  color: #aebcc9;
+  font: 700 12px/1 "Segoe UI", system-ui, Arial, sans-serif;
+  letter-spacing: 2px;
+  cursor: pointer;
+}
+#goMenuBtn:active { background: rgba(255, 255, 255, 0.12); }
+
+/* ---------- compact screens ---------- */
+@media (max-height: 440px) {
+  #topbar { height: 50px; }
+  .stick { width: 116px; height: 116px; }
+  #aimStick { width: 124px; height: 124px; }
+  .stick .knob { width: 50px; height: 50px; }
+  #actions { right: 152px; bottom: 22px; gap: 8px; }
+  .action { width: 84px; height: 40px; font-size: 10px; }
+  #toast { top: 54px; }
+
+  .menu-card { transform: none; }
+  .menu-title { font-size: clamp(30px, 8vmin, 42px); letter-spacing: 7px; }
+  .menu-kicker { font-size: 8px; letter-spacing: 4px; }
+  .menu-rule { margin: 10px auto 14px; }
+  .menu-buttons { gap: 8px; }
+  .menu-btn { height: 44px; font-size: 12px; }
+  .menu-btn.ghost { height: 38px; }
+  .menu-hint { margin-top: 12px; font-size: 9px; line-height: 1.5; }
+  .menu-version { font-size: 9px; padding: 5px 9px; letter-spacing: 1.5px; }
+  .studio-badge { font-size: 9px; padding: 4px 9px 4px 5px; gap: 6px; }
+  .studio-badge img { width: 22px; height: 22px; }
+  .splash-logo { width: clamp(208px, 48vmin, 368px); }
+}
+
+@media (max-width: 620px) {
+  .stat { padding: 5px 8px; gap: 5px; }
+  .val { font-size: 13px; }
+  .lbl { font-size: 8px; letter-spacing: 1.2px; }
+  #topCenter button { padding: 7px 9px; font-size: 8px; letter-spacing: 0.8px; }
+  #topCenter { gap: 5px; }
+  .menu-btn { height: 52px; font-size: 14px; }
+  .menu-hint { font-size: 10px; }
+}
+
+/* very narrow phones: keep the two HUD buttons clear of the stats */
+@media (max-width: 460px) {
+  #topbar { padding-left: 8px; padding-right: 8px; }
+  .stats { gap: 5px; }
+  .stat { padding: 4px 6px; gap: 4px; }
+  .lbl { font-size: 7px; letter-spacing: 1px; }
+  .val { font-size: 12px; }
+  #topCenter button { padding: 6px 7px; font-size: 7.5px; letter-spacing: 0.4px; }
+  .studio-badge { max-width: 68vw; font-size: 9px; }
+  .studio-badge img { width: 24px; height: 24px; }
+}
+
+/* keep controls from overlapping on portrait phones */
+@media (orientation: portrait) and (max-width: 720px) {
+  #actions {
+    right: 25px;
+    bottom: 196px;
+    flex-direction: row;
+  }
+  .action { width: 88px; height: 44px; }
+}
+
